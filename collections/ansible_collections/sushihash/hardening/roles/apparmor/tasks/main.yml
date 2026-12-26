@@ -1,0 +1,57 @@
+---
+# À placer après les rôles qui installent les services de apparmor_profiles.
+#
+# Accès hors profil :  journalctl -k | grep 'apparmor=' | grep -E 'ALLOWED|DENIED'
+# Règles propres à un hôte : /etc/apparmor.d/local/<nom du profil>
+- name: Installer AppArmor
+  ansible.builtin.apt:
+    name: apparmor
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Lire l'état d'AppArmor dans le noyau
+  ansible.builtin.command: aa-enabled
+  register: apparmor_enabled
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Vérifier qu'AppArmor est actif
+  ansible.builtin.assert:
+    that: apparmor_enabled.rc == 0
+    fail_msg: "AppArmor est inactif dans le noyau : {{ apparmor_enabled.stdout | default('') }}"
+
+- name: Activer le chargement des profils au démarrage
+  ansible.builtin.systemd_service:
+    name: apparmor
+    enabled: true
+    state: started
+
+- name: Déposer les profils
+  ansible.builtin.template:
+    src: "{{ apparmor_profile.src | default(apparmor_profile.name ~ '.j2') }}"
+    dest: "/etc/apparmor.d/{{ apparmor_profile.name }}"
+    owner: root
+    group: root
+    mode: "0644"
+    validate: apparmor_parser --skip-kernel-load --skip-cache %s
+  vars:
+    apparmor_profile_mode: "{{ apparmor_profile.mode | default('complain') }}"
+  loop: "{{ apparmor_profiles }}"
+  loop_control:
+    loop_var: apparmor_profile
+    label: "{{ apparmor_profile.name }}"
+  register: apparmor_deploy
+  notify: Appliquer les profils AppArmor
+
+- name: Appliquer les profils immédiatement
+  ansible.builtin.meta: flush_handlers
+
+# Sans cela, Ansible réutiliserait sa connexion ouverte avant le confinement.
+- name: Fermer la connexion persistante
+  ansible.builtin.meta: reset_connection
+
+- name: Vérifier qu'une nouvelle connexion SSH aboutit
+  ansible.builtin.wait_for_connection:
+    timeout: 30

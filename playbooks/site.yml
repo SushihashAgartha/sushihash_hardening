@@ -1,0 +1,7 @@
+---
+- name: Durcissement
+  hosts: all
+  become: true
+  roles:
+    - sushihash.hardening.ssh_hardening
+    - sushihash.hardening.fail2ban

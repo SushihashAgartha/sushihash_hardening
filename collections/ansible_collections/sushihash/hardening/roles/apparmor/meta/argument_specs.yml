@@ -1,0 +1,30 @@
+---
+argument_specs:
+  main:
+    short_description: Déploiement de profils AppArmor
+    options:
+      apparmor_profiles:
+        description: Profils à déployer dans /etc/apparmor.d.
+        type: list
+        elements: dict
+        options:
+          name:
+            description: Nom du fichier dans /etc/apparmor.d.
+            type: str
+            required: true
+          src:
+            description: Template source, <name>.j2 par défaut.
+            type: str
+          mode:
+            description: Mode du profil, transmis au template dans apparmor_profile_mode.
+            type: str
+            choices: [complain, enforce]
+            default: complain
+          service:
+            description: Service à relancer quand le profil change.
+            type: str
+          service_state:
+            description: Façon de relancer le service.
+            type: str
+            choices: [reloaded, restarted]
+            default: restarted
