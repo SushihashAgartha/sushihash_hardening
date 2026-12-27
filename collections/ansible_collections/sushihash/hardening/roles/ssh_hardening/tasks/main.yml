@@ -38,9 +38,9 @@
     mode: "0644"
   when: ssh_hardening_banner | length > 0
 
-- name: Vider le message de connexion
+- name: Déposer le message de connexion
   ansible.builtin.copy:
-    content: ""
+    content: "{{ ssh_hardening_motd }}"
     dest: /etc/motd
     owner: root
     group: root

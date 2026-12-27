@@ -11,17 +11,27 @@ ssh_hardening_max_sessions: 4
 ssh_hardening_login_grace_time: 30
 
 # Texte affiché avant l'authentification (vide : pas de bannière)
-ssh_hardening_banner: |
-  ACCÈS RÉSERVÉ AUX PERSONNES AUTORISÉES
+ssh_hardening_banner: ""
 
-  Article 323-1 du Code pénal :
-  « Le fait d'accéder ou de se maintenir, frauduleusement, dans tout ou partie
-  d'un système de traitement automatisé de données est puni de trois ans
-  d'emprisonnement et de 100 000 € d'amende.
-  Lorsqu'il en est résulté soit la suppression ou la modification de données
-  contenues dans le système, soit une altération du fonctionnement de ce
-  système, la peine est de cinq ans d'emprisonnement et de 150 000 €
-  d'amende. »
+# Texte affiché après la connexion (/etc/motd)
+ssh_hardening_motd: |2
+   ______________________________________________________________________________
+  / ACCÈS RÉSERVÉ AUX PERSONNES AUTORISÉES                                       \
+  |                                                                              |
+  | Article 323-1 du Code pénal :                                                |
+  | « Le fait d'accéder ou de se maintenir, frauduleusement, dans tout ou partie |
+  | d'un système de traitement automatisé de données est puni de trois ans       |
+  | d'emprisonnement et de 100 000 € d'amende.                                   |
+  | Lorsqu'il en est résulté soit la suppression ou la modification de données   |
+  | contenues dans le système, soit une altération du fonctionnement de ce       |
+  | système, la peine est de cinq ans d'emprisonnement et de 150 000 €           |
+  \ d'amende. »                                                                  /
+   ------------------------------------------------------------------------------
+          \   ^__^
+           \  (oo)\_______
+              (__)\       )\/\
+                  ||----w |
+                  ||     ||
 
 # Autres fichiers sshd_config.d, nom: contenu. 00-hardening.conf reste prioritaire.
 ssh_hardening_snippets: {}
