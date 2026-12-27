@@ -4,7 +4,7 @@ argument_specs:
     short_description: Comptes, groupes, clés SSH, prompt de root et debugshell
     options:
       users:
-        description: Comptes à créer.
+        description: Comptes à gérer.
         type: list
         elements: dict
         options:
@@ -12,6 +12,11 @@ argument_specs:
             description: Nom du compte.
             type: str
             required: true
+          state:
+            description: Avec absent, le compte est supprimé mais son dossier personnel est conservé.
+            type: str
+            choices: [present, absent]
+            default: present
           groups:
             description: Groupes secondaires, créés s'ils n'existent pas.
             type: list

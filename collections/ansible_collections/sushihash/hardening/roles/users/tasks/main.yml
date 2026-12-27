@@ -1,9 +1,20 @@
 ---
+# Le dossier personnel est conservé (remove: false).
+- name: Supprimer les utilisateurs absents
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    state: absent
+    remove: false
+  loop: "{{ users_absent }}"
+  loop_control:
+    label: "{{ item.name }}"
+  no_log: true
+
 - name: Créer les groupes
   ansible.builtin.group:
     name: "{{ item }}"
     state: present
-  loop: "{{ users | map(attribute='groups', default=[]) | flatten | unique }}"
+  loop: "{{ users_present | map(attribute='groups', default=[]) | flatten | unique }}"
 
 - name: Créer les utilisateurs
   ansible.builtin.user:
@@ -14,7 +25,7 @@
     password: "{{ item.password }}"
     create_home: true
     state: present
-  loop: "{{ users }}"
+  loop: "{{ users_present }}"
   loop_control:
     label: "{{ item.name }}"
   no_log: true
@@ -24,7 +35,7 @@
     user: "{{ item.name }}"
     key: "{{ item.ssh_public_key }}"
     state: present
-  loop: "{{ users }}"
+  loop: "{{ users_present }}"
   loop_control:
     label: "{{ item.name }}"
   no_log: true
