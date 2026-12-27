@@ -1,0 +1,11 @@
+---
+# Seul, ce rôle installe et active AppArmor. Il ne contient aucun profil :
+# un autre rôle l'appelle (include_role) en donnant apparmor_profile.
+apparmor_profile: ""
+
+# extra  : /usr/share/apparmor/extra-profiles/<profil> (paquet apparmor-profiles)
+# parent : files/apparmor/<profil> dans le rôle appelant
+apparmor_profile_source: extra
+
+# false : complain (journalise) ; true : enforce (bloque)
+apparmor_profile_enforce: false

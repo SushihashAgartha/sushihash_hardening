@@ -1,0 +1,4 @@
+---
+# Définis par le projet Ansible parent.
+fail2ban_default: {}  # options de [DEFAULT]
+fail2ban_jails: {}    # nom de jail: options

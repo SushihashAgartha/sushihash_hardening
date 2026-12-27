@@ -1,0 +1,51 @@
+---
+# Accès hors profil : journalctl -k | grep 'apparmor=' | grep -E 'ALLOWED|DENIED'
+- name: Activer le profil extra de Debian
+  ansible.builtin.copy:
+    src: "/usr/share/apparmor/extra-profiles/{{ apparmor_profile }}"
+    dest: "/etc/apparmor.d/{{ apparmor_profile }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0644"
+  when: apparmor_profile_source == 'extra'
+  notify: Restart apparmor
+
+- name: Activer le profil du rôle appelant
+  ansible.builtin.copy:
+    src: "{{ ansible_parent_role_paths | first }}/files/apparmor/{{ apparmor_profile }}"
+    dest: "/etc/apparmor.d/{{ apparmor_profile }}"
+    owner: root
+    group: root
+    mode: "0644"
+    validate: apparmor_parser --skip-kernel-load --skip-cache %s
+  when: apparmor_profile_source == 'parent'
+  notify: Restart apparmor
+
+- name: Passer le profil en complain
+  ansible.builtin.file:
+    src: "/etc/apparmor.d/{{ apparmor_profile }}"
+    path: "/etc/apparmor.d/force-complain/{{ apparmor_profile }}"
+    state: link
+    force: true
+  when: not apparmor_profile_enforce
+  notify: Restart apparmor
+
+- name: Vérifier si le profil est forcé en complain
+  ansible.builtin.stat:
+    path: "/etc/apparmor.d/force-complain/{{ apparmor_profile }}"
+  register: apparmor_force_complain
+  when: apparmor_profile_enforce
+
+# aa-enforce retire le lien force-complain et recharge le profil.
+- name: Passer le profil en enforce
+  ansible.builtin.command:
+    argv:
+      - aa-enforce
+      - "/etc/apparmor.d/{{ apparmor_profile }}"
+  when: apparmor_profile_enforce
+  changed_when: apparmor_force_complain.stat.exists
+
+# Le profil doit être chargé avant que le rôle appelant relance son service.
+- name: Charger le profil immédiatement
+  ansible.builtin.meta: flush_handlers

@@ -1,0 +1,64 @@
+---
+- name: Installer OpenSSH
+  ansible.builtin.apt:
+    name: openssh-server
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Activer le service ssh
+  ansible.builtin.systemd_service:
+    name: ssh
+    enabled: true
+    state: started
+
+- name: Appliquer le profil AppArmor
+  ansible.builtin.include_role:
+    name: sushihash.hardening.apparmor
+  vars:
+    apparmor_profile: usr.sbin.sshd
+    apparmor_profile_source: "{{ ssh_hardening_apparmor_source }}"
+    apparmor_profile_enforce: "{{ ssh_hardening_apparmor_enforce }}"
+
+- name: Déposer le drop-in sshd
+  ansible.builtin.template:
+    src: 00-hardening.conf.j2
+    dest: "{{ ssh_hardening_dropin }}"
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Reload ssh
+
+- name: Déposer la bannière
+  ansible.builtin.copy:
+    content: "{{ ssh_hardening_banner }}"
+    dest: /etc/issue.net
+    owner: root
+    group: root
+    mode: "0644"
+  when: ssh_hardening_banner | length > 0
+
+- name: Déposer le message de connexion
+  ansible.builtin.copy:
+    content: "{{ ssh_hardening_motd }}"
+    dest: /etc/motd
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Désactiver l'affichage du noyau à la connexion
+  ansible.builtin.file:
+    path: /etc/update-motd.d/10-uname
+    mode: "0644"
+
+- name: Déposer les snippets sshd du projet
+  ansible.builtin.copy:
+    content: "{{ item.value }}"
+    dest: "/etc/ssh/sshd_config.d/{{ item.key }}.conf"
+    owner: root
+    group: root
+    mode: "0600"
+  loop: "{{ ssh_hardening_snippets | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  notify: Reload ssh

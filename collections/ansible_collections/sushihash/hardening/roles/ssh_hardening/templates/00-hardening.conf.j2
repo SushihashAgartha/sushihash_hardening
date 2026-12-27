@@ -1,0 +1,49 @@
+# {{ ansible_managed }}
+# Chargé en premier : pour sshd, la première valeur lue l'emporte.
+
+{% if ssh_hardening_banner | length > 0 %}
+Banner /etc/issue.net
+{% endif %}
+DebianBanner no
+# Le motd est déjà affiché par PAM
+PrintMotd no
+
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_rsa_key
+
+KexAlgorithms {{ ssh_hardening_kex | join(',') }}
+Ciphers {{ ssh_hardening_ciphers | join(',') }}
+MACs {{ ssh_hardening_macs | join(',') }}
+HostKeyAlgorithms {{ ssh_hardening_hostkey_algorithms | join(',') }}
+PubkeyAcceptedAlgorithms {{ ssh_hardening_pubkey_algorithms | join(',') }}
+RequiredRSASize {{ ssh_hardening_required_rsa_size }}
+
+PermitRootLogin no
+AllowGroups {{ ssh_hardening_group }}
+AuthenticationMethods publickey
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+HostbasedAuthentication no
+IgnoreRhosts yes
+GSSAPIAuthentication no
+UsePAM yes
+StrictModes yes
+
+MaxAuthTries {{ ssh_hardening_max_auth_tries }}
+MaxSessions {{ ssh_hardening_max_sessions }}
+LoginGraceTime {{ ssh_hardening_login_grace_time }}
+MaxStartups 10:30:60
+ClientAliveInterval 300
+ClientAliveCountMax 2
+
+{% if ssh_hardening_disable_forwarding %}
+DisableForwarding yes
+{% endif %}
+PermitTunnel no
+GatewayPorts no
+PermitUserEnvironment no
+Compression no
+LogLevel VERBOSE
