@@ -9,14 +9,6 @@
     update_cache: true
     cache_valid_time: 3600
 
-- name: Appliquer le profil AppArmor
-  ansible.builtin.include_role:
-    name: sushihash.hardening.apparmor
-  vars:
-    apparmor_profile: usr.bin.fail2ban-server
-    apparmor_profile_source: "{{ fail2ban_apparmor_source }}"
-    apparmor_profile_enforce: "{{ fail2ban_apparmor_enforce }}"
-
 - name: Déposer les options par défaut
   ansible.builtin.template:
     src: jail.local.j2

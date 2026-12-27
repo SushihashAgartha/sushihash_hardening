@@ -2,7 +2,3 @@
 # Définis par le projet Ansible parent.
 fail2ban_default: {}  # options de [DEFAULT]
 fail2ban_jails: {}    # nom de jail: options
-
-# Profil AppArmor : extra (Debian) ou parent (files/apparmor/ de ce rôle)
-fail2ban_apparmor_source: parent
-fail2ban_apparmor_enforce: false
