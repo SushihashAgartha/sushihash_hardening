@@ -11,36 +11,63 @@ ssh_hardening_max_sessions: 4
 ssh_hardening_login_grace_time: 30
 
 # Texte affiché avant l'authentification (vide : pas de bannière)
-ssh_hardening_banner: ""
+ssh_hardening_banner: |
+  ACCÈS RÉSERVÉ AUX PERSONNES AUTORISÉES
+
+  Article 323-1 du Code pénal :
+  « Le fait d'accéder ou de se maintenir, frauduleusement, dans tout ou partie
+  d'un système de traitement automatisé de données est puni de trois ans
+  d'emprisonnement et de 100 000 € d'amende.
+  Lorsqu'il en est résulté soit la suppression ou la modification de données
+  contenues dans le système, soit une altération du fonctionnement de ce
+  système, la peine est de cinq ans d'emprisonnement et de 150 000 €
+  d'amende. »
 
 # Autres fichiers sshd_config.d, nom: contenu. 00-hardening.conf reste prioritaire.
 ssh_hardening_snippets: {}
 
+# Algorithmes : sources officielles
+#   ANSSI  NT_OpenSSH, DAT-NT-007 (2015) : R7 à R10 (clés), R15 (chiffrement, intégrité)
+#   BSI    TR-02102-4, version 2026-01 : tableaux 2 à 5
+#   NIST   FIPS 186-5 (Ed25519), FIPS 203 (ML-KEM)
+
+# BSI, tableau 2. ML-KEM est en tête pour résister au quantique : le BSI prévoit
+# de recommander une variante hybride NIST P-256, absente d'OpenSSH 10.0.
 ssh_hardening_kex:
   - mlkem768x25519-sha256
-  - sntrup761x25519-sha512
-  - sntrup761x25519-sha512@openssh.com
-  - curve25519-sha256
+  - ecdh-sha2-nistp521
+  - ecdh-sha2-nistp384
+  - ecdh-sha2-nistp256
+  - diffie-hellman-group16-sha512
+# AES-GCM : BSI ; AES-CTR : ANSSI R15 et BSI
 ssh_hardening_ciphers:
-  - chacha20-poly1305@openssh.com
   - aes256-gcm@openssh.com
   - aes128-gcm@openssh.com
   - aes256-ctr
+  - aes192-ctr
+  - aes128-ctr
+# ANSSI R15 : HMAC SHA-2 en encrypt-then-mac
 ssh_hardening_macs:
   - hmac-sha2-512-etm@openssh.com
   - hmac-sha2-256-etm@openssh.com
+# ECDSA avant RSA : ANSSI R10. Ed25519 : FIPS 186-5.
 ssh_hardening_hostkey_algorithms:
+  - ecdsa-sha2-nistp256
   - ssh-ed25519
   - rsa-sha2-512
   - rsa-sha2-256
 ssh_hardening_pubkey_algorithms:
-  - sk-ssh-ed25519@openssh.com
-  - ssh-ed25519
   - sk-ecdsa-sha2-nistp256@openssh.com
   - ecdsa-sha2-nistp256
+  - ecdsa-sha2-nistp384
+  - ecdsa-sha2-nistp521
+  - sk-ssh-ed25519@openssh.com
+  - ssh-ed25519
   - rsa-sha2-512
   - rsa-sha2-256
 
 # Profil AppArmor : extra (Debian) ou parent (files/apparmor/ de ce rôle)
 ssh_hardening_apparmor_source: extra
+# Rester en complain : le profil Debian n'autorise pas sshd-session ni sshd-auth
+# (OpenSSH 10), enforce risque de bloquer les connexions SSH.
 ssh_hardening_apparmor_enforce: false

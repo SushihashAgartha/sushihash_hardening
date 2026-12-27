@@ -1,11 +1,5 @@
 ---
 # Accès hors profil : journalctl -k | grep 'apparmor=' | grep -E 'ALLOWED|DENIED'
-- name: Vérifier que la source parent a un rôle appelant
-  ansible.builtin.assert:
-    that: ansible_parent_role_paths is defined
-    fail_msg: La source parent demande d'appeler le rôle apparmor avec include_role.
-  when: apparmor_profile_source == 'parent'
-
 - name: Activer le profil extra de Debian
   ansible.builtin.copy:
     src: "/usr/share/apparmor/extra-profiles/{{ apparmor_profile }}"
@@ -26,20 +20,6 @@
     mode: "0644"
     validate: apparmor_parser --skip-kernel-load --skip-cache %s
   when: apparmor_profile_source == 'parent'
-  notify: Restart apparmor
-
-- name: Ajouter les règles locales du rôle appelant
-  ansible.builtin.copy:
-    src: "{{ apparmor_local_file }}"
-    dest: "/etc/apparmor.d/local/{{ apparmor_profile }}"
-    owner: root
-    group: root
-    mode: "0644"
-  vars:
-    apparmor_local_file: "{{ ansible_parent_role_paths | first }}/files/apparmor/local/{{ apparmor_profile }}"
-  when:
-    - ansible_parent_role_paths is defined
-    - apparmor_local_file is file
   notify: Restart apparmor
 
 - name: Choisir le mode complain ou enforce

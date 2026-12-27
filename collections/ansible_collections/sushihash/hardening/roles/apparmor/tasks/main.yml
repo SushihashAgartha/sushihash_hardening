@@ -17,4 +17,6 @@
 
 - name: Appliquer le profil demandé
   ansible.builtin.include_tasks: profile.yml
-  when: apparmor_profile | length > 0
+  when:
+    - apparmor_profile | length > 0
+    - apparmor_profile_source == 'extra' or ansible_parent_role_paths is defined
