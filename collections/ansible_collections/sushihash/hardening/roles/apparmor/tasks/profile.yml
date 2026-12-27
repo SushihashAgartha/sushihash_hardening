@@ -22,13 +22,29 @@
   when: apparmor_profile_source == 'parent'
   notify: Restart apparmor
 
-- name: Choisir le mode complain ou enforce
+- name: Passer le profil en complain
   ansible.builtin.file:
-    src: "{{ omit if apparmor_profile_enforce else '/etc/apparmor.d/' ~ apparmor_profile }}"
+    src: "/etc/apparmor.d/{{ apparmor_profile }}"
     path: "/etc/apparmor.d/force-complain/{{ apparmor_profile }}"
-    state: "{{ 'absent' if apparmor_profile_enforce else 'link' }}"
+    state: link
     force: true
+  when: not apparmor_profile_enforce
   notify: Restart apparmor
+
+- name: Vérifier si le profil est forcé en complain
+  ansible.builtin.stat:
+    path: "/etc/apparmor.d/force-complain/{{ apparmor_profile }}"
+  register: apparmor_force_complain
+  when: apparmor_profile_enforce
+
+# aa-enforce retire le lien force-complain et recharge le profil.
+- name: Passer le profil en enforce
+  ansible.builtin.command:
+    argv:
+      - aa-enforce
+      - "/etc/apparmor.d/{{ apparmor_profile }}"
+  when: apparmor_profile_enforce
+  changed_when: apparmor_force_complain.stat.exists
 
 # Le profil doit être chargé avant que le rôle appelant relance son service.
 - name: Charger le profil immédiatement
