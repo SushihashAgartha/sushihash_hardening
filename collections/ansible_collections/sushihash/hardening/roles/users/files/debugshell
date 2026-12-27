@@ -1,0 +1,46 @@
+#!/bin/bash
+# Géré par Ansible.
+# Shell de diagnostic : lit tout le système de fichiers, n'y écrit rien.
+#
+# Un vrai root pourrait remonter / en écriture ou passer par systemd. Le shell
+# tourne donc sous un utilisateur temporaire, avec pour seul privilège
+# CAP_DAC_READ_SEARCH (lire tous les fichiers).
+set -eu
+
+if [ "$EUID" -ne 0 ]; then
+  echo "À lancer en root : sudo debugshell" >&2
+  exit 1
+fi
+
+# Même style que le prompt de root, en jaune pour ne pas les confondre :
+#  LECTURE SEULE  [16:42] debug@moon /etc/ssh >
+prompt='\[\e[1;30;43m\] LECTURE SEULE \[\e[0;2;33m\] [\A]\[\e[0;1;33m\] debug@\h \[\e[0;33m\]\w >\[\e[0m\] '
+
+args=(
+  --quiet --collect --pty --wait
+  --description="Shell de diagnostic en lecture seule"
+  --setenv=HISTFILE=/dev/null
+  --setenv=PS1="$prompt"
+  --property=WorkingDirectory="-$PWD"
+
+  # Identité et privilèges
+  --property=DynamicUser=yes
+  --property=CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+  --property=AmbientCapabilities=CAP_DAC_READ_SEARCH
+  --property=NoNewPrivileges=yes
+
+  # Tout le système de fichiers. Les chemins listés après / sont des montages
+  # que ProtectSystem ou PrivateDevices laisseraient inscriptibles.
+  --property=ProtectSystem=strict
+  --property=ProtectHome=read-only
+  --property=ReadOnlyPaths="/ /tmp /var/tmp /dev/shm -/dev/mqueue -/run/lock"
+
+  # Disques bruts, /proc/sys, /sys, modules et cgroups
+  --property=PrivateDevices=yes
+  --property=ProtectKernelTunables=yes
+  --property=ProtectKernelModules=yes
+  --property=ProtectControlGroups=yes
+  --property=RestrictNamespaces=yes
+)
+
+exec systemd-run "${args[@]}" /bin/bash --noprofile --norc

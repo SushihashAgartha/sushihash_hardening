@@ -1,0 +1,40 @@
+---
+argument_specs:
+  main:
+    short_description: Comptes, groupes, clés SSH, prompt de root et debugshell
+    options:
+      users:
+        description: Comptes à gérer.
+        type: list
+        elements: dict
+        options:
+          name:
+            description: Nom du compte.
+            type: str
+            required: true
+          state:
+            description: Avec absent, le compte est supprimé mais son dossier personnel est conservé.
+            type: str
+            choices: [present, absent]
+            default: present
+          groups:
+            description: Groupes secondaires, créés s'ils n'existent pas.
+            type: list
+            elements: str
+            default: []
+          shell:
+            description: Shell de connexion. Il doit déjà être installé.
+            type: str
+            default: /bin/bash
+          ssh_public_key:
+            description: Clé publique SSH.
+            type: str
+            required: true
+          password:
+            description: Mot de passe haché en SHA-512 ($6$...).
+            type: str
+            required: true
+            no_log: true
+      users_root_prompt:
+        description: Prompt bash de root (PS1). Vide, prompt d'origine.
+        type: str

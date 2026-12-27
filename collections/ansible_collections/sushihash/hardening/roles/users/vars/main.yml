@@ -1,0 +1,4 @@
+---
+# Listes calculées à partir de `users`, selon le champ `state` (present par défaut).
+users_absent: "{{ users | selectattr('state', 'defined') | selectattr('state', 'eq', 'absent') | list }}"
+users_present: "{{ users | difference(users_absent) }}"

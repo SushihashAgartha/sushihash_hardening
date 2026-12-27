@@ -1,0 +1,60 @@
+---
+# Le dossier personnel est conservé (remove: false).
+- name: Supprimer les utilisateurs absents
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    state: absent
+    remove: false
+  loop: "{{ users_absent }}"
+  loop_control:
+    label: "{{ item.name }}"
+  no_log: true
+
+- name: Créer les groupes
+  ansible.builtin.group:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ users_present | map(attribute='groups', default=[]) | flatten | unique }}"
+
+- name: Créer les utilisateurs
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    groups: "{{ item.groups | default([]) }}"
+    append: false
+    shell: "{{ item.shell | default('/bin/bash') }}"
+    password: "{{ item.password }}"
+    create_home: true
+    state: present
+  loop: "{{ users_present }}"
+  loop_control:
+    label: "{{ item.name }}"
+  no_log: true
+
+- name: Déposer les clés SSH
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.ssh_public_key }}"
+    state: present
+  loop: "{{ users_present }}"
+  loop_control:
+    label: "{{ item.name }}"
+  no_log: true
+
+- name: Configurer le prompt de root
+  ansible.builtin.blockinfile:
+    path: /root/.bashrc
+    marker: "# {mark} ANSIBLE MANAGED - prompt"
+    block: "PS1='{{ users_root_prompt }}'"
+    state: "{{ 'present' if users_root_prompt | length > 0 else 'absent' }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Installer debugshell
+  ansible.builtin.copy:
+    src: debugshell
+    dest: /usr/local/sbin/debugshell
+    owner: root
+    group: root
+    mode: "0755"
