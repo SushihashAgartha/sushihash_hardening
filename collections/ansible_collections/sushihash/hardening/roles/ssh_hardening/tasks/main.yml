@@ -38,6 +38,19 @@
     mode: "0644"
   when: ssh_hardening_banner | length > 0
 
+- name: Vider le message de connexion
+  ansible.builtin.copy:
+    content: ""
+    dest: /etc/motd
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Désactiver l'affichage du noyau à la connexion
+  ansible.builtin.file:
+    path: /etc/update-motd.d/10-uname
+    mode: "0644"
+
 - name: Déposer les snippets sshd du projet
   ansible.builtin.copy:
     content: "{{ item.value }}"
