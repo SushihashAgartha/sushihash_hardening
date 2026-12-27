@@ -5,6 +5,17 @@ ssh_hardening_dropin: /etc/ssh/sshd_config.d/00-hardening.conf
 # true => DisableForwarding (TCP, X11, agent, stream-local)
 ssh_hardening_disable_forwarding: true
 
+ssh_hardening_required_rsa_size: 3072
+ssh_hardening_max_auth_tries: 3
+ssh_hardening_max_sessions: 4
+ssh_hardening_login_grace_time: 30
+
+# Texte affiché avant l'authentification (vide : pas de bannière)
+ssh_hardening_banner: ""
+
+# Autres fichiers sshd_config.d, nom: contenu. 00-hardening.conf reste prioritaire.
+ssh_hardening_snippets: {}
+
 ssh_hardening_kex:
   - mlkem768x25519-sha256
   - sntrup761x25519-sha512
@@ -29,3 +40,7 @@ ssh_hardening_pubkey_algorithms:
   - ecdsa-sha2-nistp256
   - rsa-sha2-512
   - rsa-sha2-256
+
+# Profil AppArmor : extra (Debian) ou parent (files/apparmor/ de ce rôle)
+ssh_hardening_apparmor_source: extra
+ssh_hardening_apparmor_enforce: false

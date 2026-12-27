@@ -1,20 +1,11 @@
 ---
-# Profils à déployer. Pour chacun :
-#   name           nom du fichier dans /etc/apparmor.d (obligatoire)
-#   src            template source (défaut : <name>.j2), cherché dans le rôle
-#                  puis dans templates/ à côté du playbook ; chemin absolu admis
-#   mode           complain : journalise sans bloquer (défaut) ; enforce : bloque
-#   service        service à relancer pour qu'il soit confiné (facultatif)
-#   service_state  restarted (défaut) ou reloaded
-#
-# Le template reçoit le mode dans apparmor_profile_mode.
-# Ne passer en enforce qu'après avoir relu les journaux (voir tasks/main.yml).
-apparmor_profiles:
-  # Sur SIGHUP, sshd se réexécute : le reload suffit et garde les sessions.
-  - name: usr.sbin.sshd
-    mode: complain
-    service: ssh
-    service_state: reloaded
-  - name: usr.bin.fail2ban-server
-    mode: complain
-    service: fail2ban
+# Seul, ce rôle installe et active AppArmor. Il ne contient aucun profil :
+# un autre rôle l'appelle (include_role) en donnant apparmor_profile.
+apparmor_profile: ""
+
+# extra  : /usr/share/apparmor/extra-profiles/<profil> (paquet apparmor-profiles)
+# parent : files/apparmor/<profil> dans le rôle appelant
+apparmor_profile_source: extra
+
+# false : complain (journalise) ; true : enforce (bloque)
+apparmor_profile_enforce: false

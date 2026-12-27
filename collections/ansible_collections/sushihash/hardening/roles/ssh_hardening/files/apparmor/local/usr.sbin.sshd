@@ -1,0 +1,7 @@
+# Complète le profil extra de Debian, qui ne connaît pas les binaires
+# séparés d'OpenSSH 10 (sshd-session, sshd-auth).
+/usr/lib/openssh/sshd-session mrix,
+/usr/lib/openssh/sshd-auth mrix,
+unix (bind) type=stream addr="@*/bus/sshd-session/system",
+signal (send) peer=unconfined,
+/var/lib/lastlog/lastlog2.db{,-journal} rwk,

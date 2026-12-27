@@ -1,0 +1,5 @@
+# {{ ansible_managed }}
+[{{ fail2ban_section }}]
+{% for option, value in fail2ban_options.items() %}
+{{ option }} = {{ (value | string | lower) if value is boolean else value }}
+{% endfor %}

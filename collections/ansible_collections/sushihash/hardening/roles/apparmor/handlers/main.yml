@@ -1,29 +1,5 @@
 ---
-# Exécutés dans cet ordre : un service n'est confiné qu'à son prochain exec,
-# le profil doit donc être chargé avant le reload ou le redémarrage.
-# Seuls les profils modifiés sont traités.
-- name: Charger les profils AppArmor modifiés
-  ansible.builtin.command:
-    argv:
-      - apparmor_parser
-      - --replace
-      - --write-cache
-      - "/etc/apparmor.d/{{ apparmor_profile.name }}"
-  changed_when: true
-  loop: "{{ apparmor_deploy.results | selectattr('changed') | map(attribute='apparmor_profile') | list }}"
-  loop_control:
-    loop_var: apparmor_profile
-    label: "{{ apparmor_profile.name }}"
-  listen: Appliquer les profils AppArmor
-
-- name: Relancer les services sous AppArmor
+- name: Restart apparmor
   ansible.builtin.systemd_service:
-    name: "{{ apparmor_profile.service }}"
-    state: "{{ apparmor_profile.service_state | default('restarted') }}"
-  loop: >-
-    {{ apparmor_deploy.results | selectattr('changed') | map(attribute='apparmor_profile')
-       | selectattr('service', 'defined') | list }}
-  loop_control:
-    loop_var: apparmor_profile
-    label: "{{ apparmor_profile.service }}"
-  listen: Appliquer les profils AppArmor
+    name: apparmor
+    state: restarted

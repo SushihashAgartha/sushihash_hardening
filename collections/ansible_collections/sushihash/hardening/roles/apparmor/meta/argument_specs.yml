@@ -1,30 +1,18 @@
 ---
 argument_specs:
   main:
-    short_description: Déploiement de profils AppArmor
+    short_description: Installe AppArmor et active un profil si demandé
     options:
-      apparmor_profiles:
-        description: Profils à déployer dans /etc/apparmor.d.
-        type: list
-        elements: dict
-        options:
-          name:
-            description: Nom du fichier dans /etc/apparmor.d.
-            type: str
-            required: true
-          src:
-            description: Template source, <name>.j2 par défaut.
-            type: str
-          mode:
-            description: Mode du profil, transmis au template dans apparmor_profile_mode.
-            type: str
-            choices: [complain, enforce]
-            default: complain
-          service:
-            description: Service à relancer quand le profil change.
-            type: str
-          service_state:
-            description: Façon de relancer le service.
-            type: str
-            choices: [reloaded, restarted]
-            default: restarted
+      apparmor_profile:
+        description: Nom du profil, par exemple usr.sbin.sshd. Vide, installation seule.
+        type: str
+        default: ""
+      apparmor_profile_source:
+        description: Profil extra de Debian (extra) ou profil du rôle appelant (parent).
+        type: str
+        choices: [extra, parent]
+        default: extra
+      apparmor_profile_enforce:
+        description: Bloquer (true) ou seulement journaliser (false).
+        type: bool
+        default: false

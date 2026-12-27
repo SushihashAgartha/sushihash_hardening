@@ -1,0 +1,55 @@
+---
+# Accès hors profil : journalctl -k | grep 'apparmor=' | grep -E 'ALLOWED|DENIED'
+- name: Vérifier que la source parent a un rôle appelant
+  ansible.builtin.assert:
+    that: ansible_parent_role_paths is defined
+    fail_msg: La source parent demande d'appeler le rôle apparmor avec include_role.
+  when: apparmor_profile_source == 'parent'
+
+- name: Activer le profil extra de Debian
+  ansible.builtin.copy:
+    src: "/usr/share/apparmor/extra-profiles/{{ apparmor_profile }}"
+    dest: "/etc/apparmor.d/{{ apparmor_profile }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0644"
+  when: apparmor_profile_source == 'extra'
+  notify: Restart apparmor
+
+- name: Activer le profil du rôle appelant
+  ansible.builtin.copy:
+    src: "{{ ansible_parent_role_paths | first }}/files/apparmor/{{ apparmor_profile }}"
+    dest: "/etc/apparmor.d/{{ apparmor_profile }}"
+    owner: root
+    group: root
+    mode: "0644"
+    validate: apparmor_parser --skip-kernel-load --skip-cache %s
+  when: apparmor_profile_source == 'parent'
+  notify: Restart apparmor
+
+- name: Ajouter les règles locales du rôle appelant
+  ansible.builtin.copy:
+    src: "{{ apparmor_local_file }}"
+    dest: "/etc/apparmor.d/local/{{ apparmor_profile }}"
+    owner: root
+    group: root
+    mode: "0644"
+  vars:
+    apparmor_local_file: "{{ ansible_parent_role_paths | first }}/files/apparmor/local/{{ apparmor_profile }}"
+  when:
+    - ansible_parent_role_paths is defined
+    - apparmor_local_file is file
+  notify: Restart apparmor
+
+- name: Choisir le mode complain ou enforce
+  ansible.builtin.file:
+    src: "{{ omit if apparmor_profile_enforce else '/etc/apparmor.d/' ~ apparmor_profile }}"
+    path: "/etc/apparmor.d/force-complain/{{ apparmor_profile }}"
+    state: "{{ 'absent' if apparmor_profile_enforce else 'link' }}"
+    force: true
+  notify: Restart apparmor
+
+# Le profil doit être chargé avant que le rôle appelant relance son service.
+- name: Charger le profil immédiatement
+  ansible.builtin.meta: flush_handlers

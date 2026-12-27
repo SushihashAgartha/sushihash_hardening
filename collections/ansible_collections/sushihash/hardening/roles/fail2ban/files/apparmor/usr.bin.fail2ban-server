@@ -1,4 +1,3 @@
-# {{ ansible_managed }}
 # Limité à la jail sshd du rôle fail2ban : lecture du journal systemd,
 # bannissement par nftables. Une jail lisant d'autres journaux ou une autre
 # action (mail, iptables...) demande des règles dans
@@ -7,9 +6,8 @@
 abi <abi/4.0>,
 
 include <tunables/global>
-{% set flags = ' flags=(complain)' if apparmor_profile_mode == 'complain' else '' %}
 
-profile fail2ban /usr/bin/fail2ban-server{{ flags }} {
+profile fail2ban /usr/bin/fail2ban-server {
   include <abstractions/base>
   include <abstractions/nameservice>
   include <abstractions/openssl>
@@ -50,7 +48,7 @@ profile fail2ban /usr/bin/fail2ban-server{{ flags }} {
   # Seul nft reçoit le droit de modifier le pare-feu
   /{usr/,}sbin/nft Cx -> nft,
 
-  profile nft{{ flags }} {
+  profile nft {
     include <abstractions/base>
     include <abstractions/nameservice-strict>
 
