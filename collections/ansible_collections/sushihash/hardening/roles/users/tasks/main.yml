@@ -9,7 +9,7 @@
   ansible.builtin.user:
     name: "{{ item.name }}"
     groups: "{{ item.groups | default([]) }}"
-    append: true
+    append: false
     shell: "{{ item.shell | default('/bin/bash') }}"
     password: "{{ item.password }}"
     create_home: true
