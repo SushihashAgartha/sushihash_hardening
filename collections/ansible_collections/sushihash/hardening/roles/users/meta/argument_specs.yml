@@ -1,7 +1,7 @@
 ---
 argument_specs:
   main:
-    short_description: Création des comptes, de leurs groupes et de leurs clés SSH
+    short_description: Comptes, groupes, clés SSH, prompt de root et debugshell
     options:
       users:
         description: Comptes à créer.
@@ -30,3 +30,6 @@ argument_specs:
             type: str
             required: true
             no_log: true
+      users_root_prompt:
+        description: Prompt bash de root (PS1). Vide, prompt d'origine.
+        type: str

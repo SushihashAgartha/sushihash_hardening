@@ -1,3 +1,7 @@
 ---
 # Défini par le projet Ansible parent (vars/users.json).
 users: []
+
+# Prompt bash de root (PS1), ex. : [16:42] root@moon /etc/ssh >
+# Vide : prompt d'origine. Ne pas y mettre d'apostrophe.
+users_root_prompt: '\[\e[2;32m\][\A]\[\e[0;1;32m\] \u@\h \[\e[0;32m\]\w >\[\e[0m\] '

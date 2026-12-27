@@ -28,3 +28,22 @@
   loop_control:
     label: "{{ item.name }}"
   no_log: true
+
+- name: Configurer le prompt de root
+  ansible.builtin.blockinfile:
+    path: /root/.bashrc
+    marker: "# {mark} ANSIBLE MANAGED - prompt"
+    block: "PS1='{{ users_root_prompt }}'"
+    state: "{{ 'present' if users_root_prompt | length > 0 else 'absent' }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Installer debugshell
+  ansible.builtin.copy:
+    src: debugshell
+    dest: /usr/local/sbin/debugshell
+    owner: root
+    group: root
+    mode: "0755"
