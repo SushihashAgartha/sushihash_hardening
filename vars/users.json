@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "name": "alice",
+      "groups": ["sshusers", "sudo"],
+      "shell": "/bin/bash",
+      "ssh_public_key": "ssh-ed25519 REMPLACER_PAR_LA_CLE_PUBLIQUE alice@exemple",
+      "password": "$6$REMPLACER_PAR_LE_HASH_SHA512"
+    },
+    {
+      "name": "bob",
+      "groups": ["sshusers"],
+      "shell": "/bin/bash",
+      "ssh_public_key": "ssh-ed25519 REMPLACER_PAR_LA_CLE_PUBLIQUE bob@exemple",
+      "password": "$6$REMPLACER_PAR_LE_HASH_SHA512"
+    }
+  ]
+}

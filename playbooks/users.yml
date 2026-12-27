@@ -1,0 +1,8 @@
+---
+- name: Utilisateurs
+  hosts: all
+  become: true
+  vars_files:
+    - ../vars/users.json
+  roles:
+    - sushihash.hardening.users

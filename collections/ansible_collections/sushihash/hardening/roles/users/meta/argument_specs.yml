@@ -1,0 +1,32 @@
+---
+argument_specs:
+  main:
+    short_description: Création des comptes, de leurs groupes et de leurs clés SSH
+    options:
+      users:
+        description: Comptes à créer.
+        type: list
+        elements: dict
+        options:
+          name:
+            description: Nom du compte.
+            type: str
+            required: true
+          groups:
+            description: Groupes secondaires, créés s'ils n'existent pas.
+            type: list
+            elements: str
+            default: []
+          shell:
+            description: Shell de connexion. Il doit déjà être installé.
+            type: str
+            default: /bin/bash
+          ssh_public_key:
+            description: Clé publique SSH.
+            type: str
+            required: true
+          password:
+            description: Mot de passe haché en SHA-512 ($6$...).
+            type: str
+            required: true
+            no_log: true

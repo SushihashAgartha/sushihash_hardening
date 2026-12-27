@@ -1,0 +1,3 @@
+---
+# Défini par le projet Ansible parent (vars/users.json).
+users: []
